@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="合成大西瓜图标">
+  <rect width="512" height="512" rx="92" fill="#092019"/>
+  <path d="M75 302c0-100 81-181 181-181s181 81 181 181H75Z" fill="#c8f04b"/>
+  <path d="M97 302c0-88 71-159 159-159s159 71 159 159H97Z" fill="#3e9b5b"/>
+  <path d="M123 302c0-73 60-133 133-133s133 60 133 133H123Z" fill="#ef5c50"/>
+  <g fill="#2c2c26">
+    <ellipse cx="188" cy="230" rx="8" ry="17" transform="rotate(-30 188 230)"/>
+    <ellipse cx="256" cy="215" rx="8" ry="17"/>
+    <ellipse cx="324" cy="230" rx="8" ry="17" transform="rotate(30 324 230)"/>
+    <ellipse cx="224" cy="270" rx="8" ry="17" transform="rotate(-14 224 270)"/>
+    <ellipse cx="290" cy="270" rx="8" ry="17" transform="rotate(14 290 270)"/>
+  </g>
+  <circle cx="194" cy="199" r="18" fill="#fff" opacity=".42"/>
+  <path d="M256 121c0-28 21-51 48-55-1 29-20 50-48 55Z" fill="#86c85b"/>
+  <path d="M256 121c-16-24-10-54 12-70 14 25 9 52-12 70Z" fill="#5a9d55"/>
+  <path d="M103 333h306c-15 69-77 121-153 121S118 402 103 333Z" fill="#f4f0df"/>
+  <path d="M148 352h216" stroke="#c8f04b" stroke-width="14" stroke-linecap="round"/>
+</svg>

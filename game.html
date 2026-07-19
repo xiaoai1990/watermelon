@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c251c">
+  <title>合成大西瓜</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #092019;
+      --paper: #f4f0df;
+      --lime: #c8f04b;
+      --orange: #ff9e3d;
+      --red: #ef5c50;
+      --muted: #9fb5a8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100svh;
+      color: var(--paper);
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(200, 240, 75, .1), transparent 30%),
+        linear-gradient(135deg, rgba(255,255,255,.025) 25%, transparent 25%) 0 0 / 26px 26px,
+        var(--ink);
+      display: grid;
+      place-items: center;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    }
+
+    button, canvas { -webkit-tap-highlight-color: transparent; }
+
+    .shell {
+      width: min(100%, 980px);
+      display: grid;
+      grid-template-columns: minmax(190px, 260px) minmax(300px, 430px);
+      gap: clamp(20px, 5vw, 64px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 5em;
+      font-family: "STKaiti", "KaiTi", serif;
+      font-size: clamp(44px, 6vw, 76px);
+      font-weight: 900;
+      line-height: .93;
+      letter-spacing: 0;
+    }
+
+    .utility {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .utility button {
+      height: 30px;
+      border: 1px solid rgba(244,240,223,.24);
+      border-radius: 4px;
+      color: var(--paper);
+      background: rgba(255,255,255,.04);
+      cursor: pointer;
+      font: 800 11px/1 "Avenir Next", sans-serif;
+      transition: background .18s, color .18s, border-color .18s;
+    }
+
+    .utility button:hover, .utility button:focus-visible {
+      color: var(--ink);
+      background: var(--lime);
+      border-color: var(--lime);
+      outline: none;
+    }
+
+    .sound-toggle { width: 34px; padding: 0; font-size: 16px !important; }
+    .lang-toggle { min-width: 58px; padding: 0 8px; letter-spacing: .02em; }
+
+    .lede {
+      margin: 20px 0 0;
+      max-width: 17em;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-top: 28px;
+      max-width: 230px;
+    }
+
+    .legend span {
+      aspect-ratio: 1;
+      border: 1px solid rgba(244,240,223,.17);
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      font-size: 18px;
+      background: rgba(255,255,255,.035);
+    }
+
+    .signature {
+      color: rgba(244,240,223,.42);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .game-column {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .scorebar {
+      height: 72px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .metric { min-width: 0; }
+    .metric:last-child { text-align: right; }
+    .metric-label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .metric strong {
+      display: block;
+      margin-top: 1px;
+      font-family: Georgia, serif;
+      font-size: 30px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .next-wrap {
+      width: 58px;
+      height: 58px;
+      border: 1px solid rgba(244,240,223,.18);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background: rgba(255,255,255,.04);
+    }
+
+    .next-wrap::before {
+      content: "NEXT";
+      position: absolute;
+      top: -4px;
+      padding: 0 4px;
+      color: var(--lime);
+      background: var(--ink);
+      font-size: 8px;
+      font-weight: 900;
+    }
+
+    #nextCanvas { width: 48px; height: 48px; }
+
+    .cabinet {
+      position: relative;
+      width: min(100%, 420px, calc(65.625svh - 126px));
+      margin-inline: auto;
+      border: 3px solid var(--lime);
+      border-bottom-width: 10px;
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      background: #fff8de;
+      box-shadow:
+        0 0 0 6px rgba(9,32,25,.95),
+        0 0 0 7px rgba(200,240,75,.18),
+        16px 20px 0 rgba(0,0,0,.16);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 420 / 640;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .controls p { margin: 0; }
+
+    .restart {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid rgba(244,240,223,.25);
+      border-radius: 50%;
+      color: var(--paper);
+      background: transparent;
+      font: 700 19px/1 sans-serif;
+      cursor: pointer;
+      transition: background .18s, color .18s, transform .18s;
+    }
+
+    .restart:hover, .restart:focus-visible {
+      color: var(--ink);
+      background: var(--lime);
+      transform: rotate(-20deg);
+      outline: none;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 4px;
+      color: var(--ink);
+      background: var(--lime);
+      font-size: 12px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 720px) {
+      body { display: block; padding-inline: 14px; }
+      .shell { width: min(100%, 440px); display: block; margin: 0 auto; }
+      .brand { display: block; padding: 4px 0 12px; }
+      .brand-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+      .eyebrow, .lede, .legend, .signature { display: none; }
+      h1 { max-width: none; font-size: clamp(31px, 10vw, 43px); line-height: 1; }
+      .scorebar { height: 58px; margin-bottom: 7px; }
+      .metric strong { font-size: 25px; }
+      .next-wrap { width: 50px; height: 50px; }
+      #nextCanvas { width: 42px; height: 42px; }
+      .controls { margin-top: 13px; }
+      .cabinet { box-shadow: 0 0 0 4px rgba(9,32,25,.95), 8px 10px 0 rgba(0,0,0,.15); }
+    }
+
+    @media (max-height: 760px) and (max-width: 720px) {
+      body { padding-top: 8px; }
+      h1 { font-size: 28px; }
+      .brand { padding-bottom: 5px; }
+      .scorebar { height: 48px; }
+      .next-wrap { width: 42px; height: 42px; }
+      #nextCanvas { width: 36px; height: 36px; }
+      .controls { margin-top: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="brand" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">FRESH DROP · 2026</p>
+        <div class="brand-top">
+          <h1 id="title" data-i18n="title">合成大西瓜</h1>
+          <div class="utility" aria-label="游戏设置">
+            <button class="lang-toggle" id="langToggle" type="button" title="切换语言" aria-label="切换语言">中 / EN</button>
+            <button class="sound-toggle" id="soundToggle" type="button" title="关闭音效" aria-label="关闭音效">◖)))</button>
+          </div>
+        </div>
+        <p class="lede" data-i18n="lede">让相同的果实相遇。越靠近西瓜，留给犹豫的空间就越少。</p>
+        <div class="legend" aria-hidden="true">
+          <span>🍒</span><span>🍓</span><span>🍊</span><span>🍋</span>
+          <span>🥝</span><span>🍅</span><span>🥥</span><span>🍑</span>
+        </div>
+      </div>
+      <p class="signature">A TINY ORCHARD ARCADE</p>
+    </section>
+
+    <section class="game-column" id="gameArea" aria-label="合成大西瓜游戏">
+      <div class="scorebar">
+        <div class="metric"><span class="metric-label">SCORE</span><strong id="score">0</strong></div>
+        <div class="next-wrap"><canvas id="nextCanvas" width="96" height="96" aria-label="下一颗水果"></canvas></div>
+        <div class="metric"><span class="metric-label">BEST</span><strong id="best">0</strong></div>
+      </div>
+
+      <div class="cabinet">
+        <canvas id="gameCanvas" width="840" height="1280" aria-label="游戏区域"></canvas>
+      </div>
+
+      <div class="controls">
+        <p data-i18n="controls">移动瞄准 · 点击落果</p>
+        <button class="restart" id="restart" type="button" title="重新开始" aria-label="重新开始">↻</button>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
